@@ -1,9 +1,10 @@
 module github.com/jahid90/composer
 
-go 1.19
+go 1.26
 
 require (
 	github.com/urfave/cli/v2 v2.27.7
+	github.com/urfave/cli/v3 v3.17.1
 	gopkg.in/yaml.v2 v2.4.0
 )
 
