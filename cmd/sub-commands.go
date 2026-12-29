@@ -3,7 +3,7 @@ package cmd
 import (
 	"github.com/jahid90/composer/cmd/compose"
 	"github.com/jahid90/composer/cmd/docker"
-	"github.com/urfave/cli/v2"
+	"github.com/urfave/cli/v3"
 )
 
 // GetSubCommands returns the subcommands for the app.

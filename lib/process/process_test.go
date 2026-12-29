@@ -110,3 +110,45 @@ func TestInterpolateFile(t *testing.T) {
 		t.Fatalf("expected not found error for missing values file, got %v", err)
 	}
 }
+
+func TestInterpolateFileNestedYAMLAndSlices(t *testing.T) {
+	dir := t.TempDir()
+	tmplPath := filepath.Join(dir, "template.yaml")
+	valsPath := filepath.Join(dir, "values.yaml")
+
+	tmpl := "host: {{ .Values.server.host }}\nport: {{ .Values.server.port }}\ntags:{{ range .Values.tags }} {{ . }}{{ end }}\n"
+	vals := "values:\n  server:\n    host: localhost\n    port: 8443\n  tags:\n    - web\n    - api\n"
+
+	if err := file.WriteFile(tmplPath, []byte(tmpl)); err != nil {
+		t.Fatal(err)
+	}
+	if err := file.WriteFile(valsPath, []byte(vals)); err != nil {
+		t.Fatal(err)
+	}
+
+	got, err := InterpolateFile(tmplPath, valsPath, nil)
+	if err != nil {
+		t.Fatalf("InterpolateFile unexpected error: %v", err)
+	}
+	want := "host: localhost\nport: 8443\ntags: web api\n"
+	if string(got) != want {
+		t.Fatalf("InterpolateFile = %q, want %q", string(got), want)
+	}
+}
+
+func TestInterpolateFileMalformedYAML(t *testing.T) {
+	dir := t.TempDir()
+	tmplPath := filepath.Join(dir, "template.yaml")
+	valsPath := filepath.Join(dir, "values.yaml")
+
+	if err := file.WriteFile(tmplPath, []byte("version: {{ .Values.version }}\n")); err != nil {
+		t.Fatal(err)
+	}
+	if err := file.WriteFile(valsPath, []byte("values:\n  version: [unclosed\n")); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := InterpolateFile(tmplPath, valsPath, nil); err == nil {
+		t.Fatal("InterpolateFile expected error for malformed YAML, got nil")
+	}
+}
