@@ -1,9 +1,11 @@
 package docker
 
 import (
+	"context"
+
 	"github.com/jahid90/composer/lib/file"
 	"github.com/jahid90/composer/lib/process"
-	"github.com/urfave/cli/v2"
+	"github.com/urfave/cli/v3"
 )
 
 // Cmd A sub-command that prints a greeting
@@ -19,9 +21,9 @@ func Cmd() *cli.Command {
 				Required: false,
 			},
 		},
-		Action: func(c *cli.Context) error {
+		Action: func(_ context.Context, cmd *cli.Command) error {
 
-			overrides, err := process.ProcessOverrides(c.StringSlice("set"))
+			overrides, err := process.ProcessOverrides(cmd.StringSlice("set"))
 			if err != nil {
 				return err
 			}

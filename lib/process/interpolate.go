@@ -5,7 +5,7 @@ import (
 	"text/template"
 
 	"github.com/jahid90/composer/lib/file"
-	"gopkg.in/yaml.v2"
+	"gopkg.in/yaml.v3"
 )
 
 // Variables A struct that stores all the variables to interpolate a template with
@@ -47,7 +47,9 @@ func InterpolateFile(templateFile string, valuesFile string, overrides map[inter
 	}
 
 	var variables Variables
-	yaml.Unmarshal(valuesData, &variables)
+	if err := yaml.Unmarshal(valuesData, &variables); err != nil {
+		return nil, err
+	}
 
 	merged := merge(&variables, overrides)
 

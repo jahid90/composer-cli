@@ -1,11 +1,13 @@
 package compose
 
 import (
+	"context"
 	"fmt"
+	"os"
 
 	"github.com/jahid90/composer/lib/file"
 	"github.com/jahid90/composer/lib/process"
-	"github.com/urfave/cli/v2"
+	"github.com/urfave/cli/v3"
 )
 
 // Cmd A sub-command that prints a greeting
@@ -35,12 +37,12 @@ func Cmd() *cli.Command {
 				Required: false,
 			},
 		},
-		Action: func(c *cli.Context) error {
+		Action: func(_ context.Context, cmd *cli.Command) error {
 
-			templateFile := c.String("in")
-			valuesFile := c.String("values")
+			templateFile := cmd.String("in")
+			valuesFile := cmd.String("values")
 
-			overrides, err := process.ProcessOverrides(c.StringSlice("set"))
+			overrides, err := process.ProcessOverrides(cmd.StringSlice("set"))
 			if err != nil {
 				return err
 			}
@@ -50,11 +52,17 @@ func Cmd() *cli.Command {
 				return err
 			}
 
-			outFile := c.String("out")
+			outFile := cmd.String("out")
 			if len(outFile) != 0 {
-				file.WriteFile(outFile, processed)
+				if err := file.WriteFile(outFile, processed); err != nil {
+					return err
+				}
 			} else {
-				fmt.Println(string(processed))
+				w := cmd.Root().Writer
+				if w == nil {
+					w = os.Stdout
+				}
+				fmt.Fprintln(w, string(processed))
 			}
 
 			return nil
